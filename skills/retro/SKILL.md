@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: CC-BY-SA-4.0
 # SPDX-FileCopyrightText: Lufox Digital GmbH
 name: retro
-description: "Use when a Claude Code, Codex or OpenCode session ends or is declared finished, a friction needs fixing, a reusable learning needs capturing, local memory needs promoting upward, or for cross-session audits — detect friction AND learnings, route each to the right destination, including team documentation, and gate 'done'. Triggers: /retro, a standalone trailing $retro line, /retro done, 'retrospective', 'capture this learning', 'fix this skill', 'promote memory', 'audit', 'alles erledigt'."
+description: "Use when a Claude Code, Codex or OpenCode session ends or is declared finished, a friction needs fixing, a reusable learning needs capturing, local memory needs promoting upward, or for cross-session audits — detect friction AND learnings, route each to the right destination, including team documentation, and gate 'done'. Triggers: /retro, a trailing $retro command, /retro done, 'retrospective', 'capture this learning', 'fix this skill', 'promote memory', 'audit', 'alles erledigt'."
 license: "(MIT AND CC-BY-SA-4.0). See LICENSE-MIT and LICENSE-CC-BY-SA-4.0"
 compatibility: "Requires uv (runs the scripts on Python 3.11 or later), jq, and gh and/or glab (PR creation)."
 metadata:
@@ -34,8 +34,9 @@ decisions. Process critique grants no new authority.
 - **`/retro`** — Sweep: the whole current session. A short session with no
   pre-pass or review finding takes the fast exit after Phase 1b;
   `/retro --full` runs the full Sweep (`references/workflow.md` § Sweep).
-- **`$retro`** — OpenCode Sweep when it is the final standalone line of a user
-  message, outside quoted text and code. An inline mention is not an invocation.
+- **`$retro`** — OpenCode Sweep at the end of a user message, on its own line
+  or after sentence-ending punctuation, outside quoted text and code. An ordinary
+  prose mention is not an invocation.
 - **`/retro "<problem>"`** — Spotlight: one described issue. A short or
   question-shaped argument naming retro itself (`/retro zur retro?`) reads
   two ways — the work since the last retro, or that retro run: ask one
@@ -60,6 +61,10 @@ decisions. Process critique grants no new authority.
   (see README, "Optional auto-trigger").
 
 ## Pipeline (all modes)
+
+On OpenCode, set `CLAUDE_SKILL_DIR` to the **Base directory for this skill**
+printed by the `skill` tool before running the commands below; OpenCode does not
+set that variable. Use the same loaded directory for commands in references.
 
 1. Mechanical pre-pass — `uv run ${CLAUDE_SKILL_DIR}/scripts/detect-mechanical.py` (Promote:
    `uv run ${CLAUDE_SKILL_DIR}/scripts/scan-memory-inventory.py`). Every Python

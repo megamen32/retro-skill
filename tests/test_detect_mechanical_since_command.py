@@ -191,7 +191,8 @@ class SinceCommand(unittest.TestCase):
                 self.assertEqual(_run(events, "--since-command", "retro").returncode, 2)
 
     def test_opencode_trailing_standalone_retro_starts_sweep(self):
-        for text in ("$retro", "Finish the task.\n\n$retro  \n"):
+        for text in ("$retro", "что из всего что я говорил готово? $retro", "Finish the task.\n\n$retro  \n",
+                     "Example:\n<pre>example</pre>\n$retro"):
             with self.subTest(text=text):
                 events = _call("w", "make", "Error: old", True) + [_user(text)]
                 events += _call("r", "check", "Error: new", True)
@@ -203,7 +204,8 @@ class SinceCommand(unittest.TestCase):
     def test_opencode_mentions_quotes_and_code_are_not_invocations(self):
         for text in ("Please explain $retro", '"$retro"', "`$retro`",
                      "Example:\n```\n$retro", "> $retro", "$retro later",
-                     "Example:\n    $retro", "Example:\n~~~python\n$retro"):
+                     "Example:\n    $retro", "Example:\n~~~python\n$retro",
+                     "Example:\n<pre>\n$retro", "Example:\n<PRE class=\"x\">\n$retro"):
             with self.subTest(text=text):
                 self.assertEqual(_run([_user(text)], "--since-command", "retro").returncode, 2)
 

@@ -358,14 +358,17 @@ remedies differ and one message for both sends you fixing the wrong one.
 OpenCode stores sessions in `~/.local/share/opencode/opencode.db` by default.
 Use the adapter from the loaded skill directory to export the session before
 either pre-pass. It opens the database read-only and supports both OpenCode
-schemas; set `--db` when the host uses another database.
+schemas; set `--db` when the host uses another database. Set `SKILL_DIR` to
+the **Base directory for this skill** printed by OpenCode's `skill` tool when
+it loads retro; do not rely on `CLAUDE_SKILL_DIR` being set in OpenCode.
 
 ```bash
 TOKEN='a distinctive exact phrase from this conversation'
+SKILL_DIR='/absolute/base/directory/printed/by/the/skill/tool'
 TF=/tmp/retro-opencode-session.jsonl
-if uv run "${CLAUDE_SKILL_DIR}/scripts/opencode-transcript.py" --match "$TOKEN" > "$TF"; then
-  uv run "${CLAUDE_SKILL_DIR}/scripts/detect-mechanical.py" --transcript-file "$TF" --output-format json
-  uv run "${CLAUDE_SKILL_DIR}/scripts/collect-review-findings.py" --transcript-file "$TF" --output-format json
+if uv run "${SKILL_DIR}/scripts/opencode-transcript.py" --match "$TOKEN" > "$TF"; then
+  uv run "${SKILL_DIR}/scripts/detect-mechanical.py" --transcript-file "$TF" --output-format json
+  uv run "${SKILL_DIR}/scripts/collect-review-findings.py" --transcript-file "$TF" --output-format json
 fi
 ```
 

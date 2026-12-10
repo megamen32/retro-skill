@@ -444,6 +444,18 @@ class OpencodeV2TranscriptTest(unittest.TestCase):
             adapter.find_session(adapter._connect(self.db), "fix the parser"), "ses_v2"
         )
 
+    def test_trailing_retro_survives_export_to_self_check(self) -> None:
+        _v2_database(self.db, [("prompt", "user", 1, {"text": "Finish this.\n\n$retro"})],
+                     session_id="ses_retro")
+        out = self.dir / "retro.jsonl"
+        out.write_text("\n".join(self._main("--match", "Finish this.")) + "\n", encoding="utf-8")
+        run = subprocess.run(
+            [sys.executable, str(Path(detector.__file__)), "--transcript-file", str(out),
+             "--since-command", "retro"], capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout)["since_event"], 0)
+
     def test_v2_rows_render_in_seq_order_with_role_from_the_type_column(self) -> None:
         texts = [b["text"] for b in _blocks(self._render()) if b["type"] == "text"]
         # `reasoning`, `synthetic` and `agent-switched` are not rendered.

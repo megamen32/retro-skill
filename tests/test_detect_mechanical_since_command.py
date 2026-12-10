@@ -190,6 +190,23 @@ class SinceCommand(unittest.TestCase):
                 events = [_user(text)] + _call("w1", "make", "ok", False)
                 self.assertEqual(_run(events, "--since-command", "retro").returncode, 2)
 
+    def test_opencode_trailing_standalone_retro_starts_sweep(self):
+        for text in ("$retro", "Finish the task.\n\n$retro  \n"):
+            with self.subTest(text=text):
+                events = _call("w", "make", "Error: old", True) + [_user(text)]
+                events += _call("r", "check", "Error: new", True)
+                out = _run(events, "--since-command", "retro")
+                self.assertEqual(out.returncode, 0, out.stderr)
+                self.assertEqual(json.loads(out.stdout)["since_event"], 2)
+                self.assertEqual(json.loads(out.stdout)["findings_total"], 1)
+
+    def test_opencode_mentions_quotes_and_code_are_not_invocations(self):
+        for text in ("Please explain $retro", '"$retro"', "`$retro`",
+                     "Example:\n```\n$retro", "> $retro", "$retro later",
+                     "Example:\n    $retro", "Example:\n~~~python\n$retro"):
+            with self.subTest(text=text):
+                self.assertEqual(_run([_user(text)], "--since-command", "retro").returncode, 2)
+
     def test_a_skill_tool_call_counts_as_an_invocation(self):
         events = (
             _call("w1", "make build", "Error: build failed", True)

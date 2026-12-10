@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: CC-BY-SA-4.0
 # SPDX-FileCopyrightText: Lufox Digital GmbH
 name: retro
-description: "Use when a Claude Code or Codex session ends or is declared finished, a friction needs fixing, a reusable learning needs capturing, local memory needs promoting upward, or for cross-session audits — detect friction AND learnings, route each to the right destination, including team documentation, and gate 'done'. Triggers: /retro, /retro done, 'retrospective', 'capture this learning', 'fix this skill', 'promote memory', 'audit', 'alles erledigt'."
+description: "Use when a Claude Code, Codex or OpenCode session ends or is declared finished, a friction needs fixing, a reusable learning needs capturing, local memory needs promoting upward, or for cross-session audits — detect friction AND learnings, route each to the right destination, including team documentation, and gate 'done'. Triggers: /retro, a standalone trailing $retro line, /retro done, 'retrospective', 'capture this learning', 'fix this skill', 'promote memory', 'audit', 'alles erledigt'."
 license: "(MIT AND CC-BY-SA-4.0). See LICENSE-MIT and LICENSE-CC-BY-SA-4.0"
 compatibility: "Requires uv (runs the scripts on Python 3.11 or later), jq, and gh and/or glab (PR creation)."
 metadata:
@@ -34,6 +34,8 @@ decisions. Process critique grants no new authority.
 - **`/retro`** — Sweep: the whole current session. A short session with no
   pre-pass or review finding takes the fast exit after Phase 1b;
   `/retro --full` runs the full Sweep (`references/workflow.md` § Sweep).
+- **`$retro`** — OpenCode Sweep when it is the final standalone line of a user
+  message, outside quoted text and code. An inline mention is not an invocation.
 - **`/retro "<problem>"`** — Spotlight: one described issue. A short or
   question-shaped argument naming retro itself (`/retro zur retro?`) reads
   two ways — the work since the last retro, or that retro run: ask one
@@ -66,7 +68,8 @@ decisions. Process critique grants no new authority.
    transcript is located **by content** — a token from this session — never by
    mtime: several sessions share one project slug, so the newest JSONL is
    regularly somebody else's. Codex rollout JSONL must first be converted with
-   `scripts/codex-transcript.py`; on Windows set `PYTHONUTF8=1` before
+    `scripts/codex-transcript.py`; OpenCode sessions use `scripts/opencode-transcript.py`.
+    On Windows set `PYTHONUTF8=1` before
    `uv run`. Invocation and adapter limits are in `references/workflow.md`.
    Its JSON holds `coverage.status`, `findings_total` and `findings[]`, each
    with `signal` and `name` and further fields per signal (field list:

@@ -449,14 +449,15 @@ def blank_before(
 def last_command_event(events: list[dict[str, Any]], name: str) -> int | None:
     """Index of the last event that invoked the slash command /NAME, or None.
 
-    Three shapes count. Two only at the very start of a user message, so a
+    Four shapes count. Two only at the very start of a user message, so a
     message that quotes or mentions the command does not:
       - Claude Code's expansion, `<command-message>…</command-message>` then
         `<command-name>/NAME</command-name>`; a plugin command carries its
         namespace (`/retro:retro`);
       - the typed command as plain text, `/NAME` followed by whitespace or the
         end, which is what codex-transcript.py renders a Codex invocation as.
-    The third is the agent's own call of the skill, a `Skill` tool_use whose
+    A final standalone `$retro` line outside a code fence also counts. The
+    fourth is the agent's own call of the skill, a `Skill` tool_use whose
     `skill` is NAME or a namespaced NAME (`retro:retro`). A trigger phrase
     such as "alles erledigt?" starts /retro done this way, with no command tags
     anywhere in the transcript.
@@ -486,9 +487,26 @@ def last_command_event(events: list[dict[str, Any]], name: str) -> int | None:
             )
         if isinstance(content, str) and (
             expansion.match(content) or typed.match(content)
+            or (name == "retro" and _trailing_retro(content))
         ):
             last = k
     return last
+
+
+def _trailing_retro(content: str) -> bool:
+    lines = content.rstrip().splitlines()
+    if not lines or not re.fullmatch(r" {0,3}\$retro[ \t]*", lines[-1]):
+        return False
+    fence = None
+    for line in lines[:-1]:
+        match = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+        if match:
+            marker, rest = match.groups()
+            if fence is None:
+                fence = marker
+            elif marker[0] == fence[0] and len(marker) >= len(fence) and not rest.strip():
+                fence = None
+    return fence is None
 
 
 def _calls_skill(ev: dict, skill: re.Pattern[str]) -> bool:

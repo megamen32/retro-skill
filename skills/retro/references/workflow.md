@@ -30,7 +30,7 @@ answered approval. Critiquing a process does not expand the agent's authority.
 
 ## Modes
 
-### Sweep — `/retro` (no arguments)
+### Sweep — `/retro` (no arguments) or a final standalone `$retro` line
 
 Full session analysis. Use at end of session — whether or not friction
 accumulated. The sweep captures **both** classes: friction *and* reusable
@@ -354,6 +354,28 @@ exists to prevent. The two guards are separate on purpose: an empty candidate
 list means the path or host is wrong, an empty `$TF` means the token is; the
 remedies differ and one message for both sends you fixing the wrong one.
 
+### OpenCode session
+OpenCode stores sessions in `~/.local/share/opencode/opencode.db` by default.
+Use the adapter from the loaded skill directory to export the session before
+either pre-pass. It opens the database read-only and supports both OpenCode
+schemas; set `--db` when the host uses another database.
+
+```bash
+TOKEN='a distinctive exact phrase from this conversation'
+TF=/tmp/retro-opencode-session.jsonl
+if uv run "${CLAUDE_SKILL_DIR}/scripts/opencode-transcript.py" --match "$TOKEN" > "$TF"; then
+  uv run "${CLAUDE_SKILL_DIR}/scripts/detect-mechanical.py" --transcript-file "$TF" --output-format json
+  uv run "${CLAUDE_SKILL_DIR}/scripts/collect-review-findings.py" --transcript-file "$TF" --output-format json
+fi
+```
+
+The search covers stored message data, not just human text. Confirm the
+export belongs to this conversation. If the adapter reports multiple matches,
+choose a more distinctive phrase or establish the correct session ID from the
+host and export with `--session <id>` instead. Never pick the newest session.
+Do not run the pre-passes on an export after a failed adapter call. See
+`docs/opencode-live-test.md` in the source checkout for the isolated live test.
+
 ### Codex rollout
 
 Codex CLI stores rollouts under `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`.
@@ -627,7 +649,9 @@ transcript of this session can be found, Phase 11 is skipped and says so in one
 deviation line, like any other skipped phase.
 
 `--since-command retro` blanks every event before the last `/retro`
-invocation and keeps the turn numbers. An invocation counts only at the start
+invocation and keeps the turn numbers. A final standalone `$retro` line outside
+a code fence counts as OpenCode Sweep; inline prose, quotes and code do not.
+Slash invocations count only at the start
 of a user message: Claude Code's expansion (plugin namespaces such as
 `/retro:retro` included) or the typed `/retro` a Codex transcript carries; a
 message that quotes or mentions the command does not move the start. The

@@ -354,6 +354,10 @@ exists to prevent. The two guards are separate on purpose: an empty candidate
 list means the path or host is wrong, an empty `$TF` means the token is; the
 remedies differ and one message for both sends you fixing the wrong one.
 
+Set `SKILL_DIR` to the **Base directory for this skill** printed by OpenCode's
+`skill` tool when it loads retro; do not rely on `CLAUDE_SKILL_DIR` being set
+in OpenCode.
+
 ### Codex rollout
 
 Codex CLI stores rollouts under `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`.

@@ -171,22 +171,23 @@ class SinceCommand(unittest.TestCase):
                 self.assertEqual(_run(events, "--since-command", "retro").returncode, 2)
 
     def test_opencode_trailing_standalone_retro_starts_sweep(self):
-        events = _call("w", "make build", "Error: old", True)
-        events += [_user("Finish the task.\n\n$retro  \n")]
-        events += _call("r", "jq .x out.json", "Error: new", True)
-        report = json.loads(_run(events, "--since-command", "retro").stdout)
-        self.assertEqual(report["since_event"], 2)
-        self.assertEqual(report["findings_total"], 1)
-
-    def test_opencode_mentions_or_fenced_code_are_not_invocations(self):
-        for text in (
-            "Please explain $retro",
-            '`$retro`',
-            "Example:\n```\n$retro\n```",
-        ):
+        for text in ("$retro", "что из всего что я говорил готово? $retro", "Finish the task.\n\n$retro  \n",
+                     "Example:\n<pre>example</pre>\n$retro"):
             with self.subTest(text=text):
-                events = [_user(text)] + _call("w", "make", "ok", False)
-                self.assertEqual(_run(events, "--since-command", "retro").returncode, 2)
+                events = _call("w", "make", "Error: old", True) + [_user(text)]
+                events += _call("r", "check", "Error: new", True)
+                out = _run(events, "--since-command", "retro")
+                self.assertEqual(out.returncode, 0, out.stderr)
+                self.assertEqual(json.loads(out.stdout)["since_event"], 2)
+                self.assertEqual(json.loads(out.stdout)["findings_total"], 1)
+
+    def test_opencode_mentions_quotes_and_code_are_not_invocations(self):
+        for text in ("Please explain $retro", '"$retro"', "`$retro`",
+                     "Example:\n```\n$retro", "> $retro", "$retro later",
+                     "Example:\n    $retro", "Example:\n~~~python\n$retro",
+                     "Example:\n<pre>\n$retro", "Example:\n<PRE class=\"x\">\n$retro"):
+            with self.subTest(text=text):
+                self.assertEqual(_run([_user(text)], "--since-command", "retro").returncode, 2)
 
     def test_a_null_text_block_is_skipped_not_a_crash(self):
         odd = {

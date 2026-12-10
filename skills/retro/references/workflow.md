@@ -30,7 +30,7 @@ answered approval. Critiquing a process does not expand the agent's authority.
 
 ## Modes
 
-### Sweep — `/retro` (no arguments)
+### Sweep — `/retro` (no arguments) or a final `$retro` invocation
 
 Full session analysis. Use at end of session — whether or not friction
 accumulated. The sweep captures **both** classes: friction *and* reusable
@@ -631,8 +631,10 @@ transcript of this session can be found, Phase 11 is skipped and says so in one
 deviation line, like any other skipped phase.
 
 `--since-command retro` blanks every event before the last invocation and
-keeps the turn numbers. A final standalone `$retro` line outside a code fence
-counts as an OpenCode Sweep. An invocation counts only at the start
+keeps the turn numbers. A final `$retro` outside quoted text and code counts as
+an OpenCode Sweep, either on its own line or after sentence-ending punctuation
+on the same line. Ordinary prose mentions do not count. An invocation counts
+only at the start
 of a user message: Claude Code's expansion (plugin namespaces such as
 `/retro:retro` included) or the typed `/retro` a Codex transcript carries; a
 message that quotes or mentions the command does not move the start. Exit 2

@@ -502,6 +502,15 @@ def _trailing_retro(content: str) -> bool:
     if not match:
         return False
     lines[-1] = lines[-1][:match.start()]
+    # An unfinished inline code span on the final line is not an invocation.
+    marker = None
+    for run in re.findall(r"`+", lines[-1]):
+        if marker is None:
+            marker = run
+        elif run == marker:
+            marker = None
+    if marker is not None:
+        return False
     fence = None
     pre = False
     for line in lines:

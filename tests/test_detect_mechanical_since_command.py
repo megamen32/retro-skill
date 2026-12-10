@@ -203,6 +203,7 @@ class SinceCommand(unittest.TestCase):
 
     def test_opencode_mentions_quotes_and_code_are_not_invocations(self):
         for text in ("Please explain $retro", '"$retro"', "`$retro`",
+                     "An unfinished `example? $retro", "An unfinished ``example? $retro",
                      "Example:\n```\n$retro", "> $retro", "$retro later",
                      "Example:\n    $retro", "Example:\n~~~python\n$retro",
                      "Example:\n<pre>\n$retro", "Example:\n<PRE class=\"x\">\n$retro"):

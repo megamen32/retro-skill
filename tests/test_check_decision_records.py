@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# SPDX-FileCopyrightText: Netresearch DTT GmbH
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 
 """Unit tests for skills/retro/scripts/check-decision-records.py."""
 
@@ -21,6 +21,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 def _load():
     path = REPO_ROOT / "skills" / "retro" / "scripts" / "check-decision-records.py"
     spec = importlib.util.spec_from_file_location("check_decision_records", path)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -90,6 +91,47 @@ class PolicyTest(unittest.TestCase):
             r["policy"]["alternative"], "decisions are recorded in the PR description"
         )
         self.assertEqual(r["findings"], [])
+
+    def test_read_directive_names_records_even_without_a_directory_guide(self):
+        self.repo.write(
+            "AGENTS.md",
+            "## Architecture Decision Records (ADRs)\n\n"
+            "**IMPORTANT:** Before making architectural changes, read the relevant "
+            "ADRs in `docs/adr/`. These document key design decisions.\n",
+        )
+        self.repo.write("docs/adr/ADR-001.md", REAL_FORMAT_ADR)
+        report = self.repo.report()
+        self.assertEqual(report["policy"]["adr_dir"], "docs/adr/")
+        self.assertEqual(report["summary"]["adr_records"], 1)
+        self.assertEqual(report["policy"]["status"], "inconsistent")
+        self.assertIn("no AGENTS.md of its own", report["policy"]["problems"][0])
+        self.repo.write("docs/adr/AGENTS.md")
+        self.assertEqual(self.repo.report()["policy"]["status"], "yes")
+
+    def test_directive_conflicts_with_explicit_no(self):
+        self.repo.write(
+            "AGENTS.md", "Read the ADRs in `docs/adr/`.\n\nADRs: no — PRs\n"
+        )
+        self.assertIn("disagreeing", self.repo.report()["policy"]["problems"][0])
+
+    def test_wrapped_read_directive_preserves_context(self):
+        self.repo.write("docs/adr/AGENTS.md")
+        for prose, expected in (
+            ("Read the relevant\nADRs in `docs/adr/`.", "yes"),
+            ("Do not\nread the ADRs in `docs/adr/`.", "undefined"),
+        ):
+            with self.subTest(prose=prose):
+                self.repo.write("AGENTS.md", "# Project\n\n" + prose)
+                self.assertEqual(self.repo.report()["policy"]["status"], expected)
+
+    def test_examples_are_not_read_directives(self):
+        self.repo.write(
+            "AGENTS.md",
+            "Do not read the ADRs in `vendor/adr/`.\n\n"
+            "Read the ADRs in `first/` or `second/` for examples.\n\n"
+            "```markdown\nRead the ADRs in `example/`.\n```\n",
+        )
+        self.assertEqual(self.repo.report()["policy"]["status"], "undefined")
 
     def test_bare_no_is_inconsistent(self):
         self.repo.write("AGENTS.md", "ADRs: no\n")

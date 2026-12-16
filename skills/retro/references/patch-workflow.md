@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
-<!-- SPDX-FileCopyrightText: Netresearch DTT GmbH -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
 
 # Patch Workflow
 
@@ -145,7 +145,7 @@ Examples:
   when superseded (D12).
   - Types: `feat`, `fix`, `docs`, `refactor`, `chore`
 - **DCO sign-off (required).** Commit with `git commit -s` so a `Signed-off-by:`
-  trailer matching the commit author is added. Netresearch skill repos enforce
+  trailer matching the commit author is added. Lufox skill repos enforce
   the DCO check — **without sign-off the PR is BLOCKED even when every other
   check is green** (this is the single most common reason retro-created PRs
   stall). Before pushing, verify:
@@ -202,6 +202,15 @@ diff and check:
   and any script self-tests. A structural gate like the 500-body-line SKILL.md limit
   fails in CI, never in a re-read — and note SKILL.md often sits *at* the cap, so
   put new prose in a reference file, not SKILL.md.
+  `materialize-pr.sh finish` runs the target's pre-commit hooks on the named
+  files, keeps what the fixer hooks change and appends a hook that still fails
+  to the PR body, with credentials masked. A pre-commit hook installed as a
+  git hook in the clone still runs at the commit, and its failure stops the
+  script before the push. It does so by itself only for a `github.com/netresearch/*` origin,
+  because the hooks run code the target's config names; for another target
+  set `MATERIALIZE_PR_HOOKS=1` once you trust that repository; the script
+  says when it skipped the hooks. On the
+  hand-written path, run `pre-commit run --files <files>` yourself.
 - **An eval you add or tighten carries `samples`.** A pattern-bearing assertion
   with no `samples.passing` / `samples.failing` is never executed by anything —
   see `eval-integration.md`. Run the check before committing:
@@ -251,7 +260,7 @@ GitHub:
 gh pr create --draft --title "<title>" --body "<body>"
 ```
 
-GitLab (Netresearch internal):
+GitLab (Lufox internal):
 ```bash
 glab mr create --draft --title "<title>" --description "<body>"
 ```
@@ -273,7 +282,7 @@ that action's scope rather than inferring it from permission to edit.
 
 ## Came from
 
-Opened by a [netresearch/retro-skill](https://github.com/netresearch/retro-skill) `/retro` run on <date>, session <session-id>
+Opened by a [lufox-digital/retro-skill](https://github.com/lufox-digital/retro-skill) `/retro` run on <date>, session <session-id>
 Finding: <friction signal id> — <one-line description>
 Learning-Id: <retro-YYYYMMDD-slug>
 
@@ -299,7 +308,7 @@ does not know what `/retro` is; the line names the tool that caused the change
 and links where it is documented. `materialize-pr.sh finish` refuses a body
 file whose first non-empty line under `## Came from` does not start with the
 linked prefix (`Opened by a
-[netresearch/retro-skill](https://github.com/netresearch/retro-skill)`); the
+[lufox-digital/retro-skill](https://github.com/lufox-digital/retro-skill)`); the
 prefix anywhere else, or an issue link to the repo, does not count. It is not
 the AI-disclosure footer — that one follows the user's rules and stays a
 separate line. Where the target
@@ -308,7 +317,7 @@ without the script, and say so in the Phase-10 report.
 
 The Symptom/Cause/Required behavior/Verification fields follow the canonical
 failure-pattern schema defined in `skill-repo-skill`'s
-[skills/skill-repo/references/materialization-contract.md](https://github.com/netresearch/skill-repo-skill/blob/main/skills/skill-repo/references/materialization-contract.md) — do not redefine the schema here.
+[skills/skill-repo/references/materialization-contract.md](https://github.com/lufox-digital/skill-repo-skill/blob/main/skills/skill-repo/references/materialization-contract.md) — do not redefine the schema here.
 
 ## Private-repository scope
 
@@ -415,7 +424,7 @@ For `new-skill` destination:
 
 1. Resolve the name (kebab-case) from the agreed scope
 2. Resolve the target org; ask if the mandate leaves ownership unresolved
-3. Invoke `skill-repo-skill` scaffolding (see its [skills/skill-repo/references/materialization-contract.md](https://github.com/netresearch/skill-repo-skill/blob/main/skills/skill-repo/references/materialization-contract.md))
+3. Invoke `skill-repo-skill` scaffolding (see its [skills/skill-repo/references/materialization-contract.md](https://github.com/lufox-digital/skill-repo-skill/blob/main/skills/skill-repo/references/materialization-contract.md))
 4. Initial commit includes:
    - Standard scaffolding (plugin.json, composer.json, licenses, README, AGENTS.md)
    - One reference doc covering the friction pattern
@@ -454,7 +463,7 @@ action.
 
 - `references/skill-discovery.md` — How targets are identified
 - `references/destination-taxonomy.md` — Materialization formats per destination
-- [skill-repo-skill/skills/skill-repo/references/materialization-contract.md](https://github.com/netresearch/skill-repo-skill/blob/main/skills/skill-repo/references/materialization-contract.md) — Canonical failure-pattern schema
+- [skill-repo-skill/skills/skill-repo/references/materialization-contract.md](https://github.com/lufox-digital/skill-repo-skill/blob/main/skills/skill-repo/references/materialization-contract.md) — Canonical failure-pattern schema
 - Signing and merging: keep commit signing (Commit conventions above); retro never merges (SKILL.md, "Never: auto-merge")
 
 ## Bulk / outward materializations: deterministic text, byte verification

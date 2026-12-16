@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# SPDX-FileCopyrightText: Netresearch DTT GmbH
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 
 """Tests for skills/retro/scripts/transcript-results.py and its three readers."""
 
@@ -20,6 +20,7 @@ def load(name: str):
     spec = importlib.util.spec_from_file_location(
         "tr_" + name.replace("-", "_"), SCRIPTS / f"{name}.py"
     )
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# SPDX-FileCopyrightText: Netresearch DTT GmbH
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 
 """Tests for skills/retro/scripts/opencode-transcript.py.
 
@@ -21,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from collections.abc import Sequence
 from pathlib import Path
 
 
@@ -29,6 +30,7 @@ def _load(name: str, filename: str):
     repo_root = Path(__file__).resolve().parent.parent
     src = repo_root / "skills" / "retro" / "scripts" / filename
     spec = importlib.util.spec_from_file_location(name, src)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -441,6 +443,18 @@ class OpencodeV2TranscriptTest(unittest.TestCase):
         self.assertEqual(
             adapter.find_session(adapter._connect(self.db), "fix the parser"), "ses_v2"
         )
+
+    def test_trailing_retro_survives_export_to_self_check(self) -> None:
+        _v2_database(self.db, [("prompt", "user", 1, {"text": "Finish this.\n\n$retro"})],
+                     session_id="ses_retro")
+        out = self.dir / "retro.jsonl"
+        out.write_text("\n".join(self._main("--match", "Finish this.")) + "\n", encoding="utf-8")
+        run = subprocess.run(
+            [sys.executable, str(Path(detector.__file__)), "--transcript-file", str(out),
+             "--since-command", "retro"], capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout)["since_event"], 0)
 
     def test_v2_rows_render_in_seq_order_with_role_from_the_type_column(self) -> None:
         texts = [b["text"] for b in _blocks(self._render()) if b["type"] == "text"]
@@ -867,7 +881,9 @@ class OpencodeV2TranscriptTest(unittest.TestCase):
         patched = [u[2]["file_paths"] for u in uses if u[1] == "Patch"]
         self.assertEqual(patched, [["app.py"], ["/new/app.py"]])
 
-    def _session(self, session_id: str, steps: list, **fixture) -> None:
+    def _session(
+        self, session_id: str, steps: Sequence[tuple[str, ...]], **fixture
+    ) -> None:
         """A V2 session of `("patch", file)` calls and `("move", old, new)` rows.
 
         `("gone",)` uses up a `seq` without a row, as a revert leaves it.

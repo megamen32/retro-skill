@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
-<!-- SPDX-FileCopyrightText: Netresearch DTT GmbH -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
 
 # Destination Taxonomy
 
@@ -75,8 +75,9 @@ there is still `project-rule`.
 
 **Decision records.** A decision — what was chosen, what was ruled out and
 why — is a `project-rule` too. Its place is the one the root `AGENTS.md`
-declares in its Key Decisions, as `**ADRs:** yes — <directory>` or
-`**ADRs:** no — <where decisions are recorded instead>`:
+  declares, as `**ADRs:** yes — <directory>` or
+  `**ADRs:** no — <where decisions are recorded instead>`. An instruction
+  such as “read the relevant ADRs in `docs/adr/`” also declares the directory.
 
 - With `yes`, write a new record in that directory and follow the directory's
   own `AGENTS.md`. Never change an accepted decision in place: a new record
@@ -109,7 +110,7 @@ linked document keeps its anchors unchecked, so anchored rules belong in an
 
 Branch: `feat/retro-<slug>`
 Commit: Conventional Commits format; no harness-invented attribution, and the disclosure trailer the user's rules prescribe
-PR body: references the friction, describes the change, opens `## Came from` with the provenance line naming netresearch/retro-skill (template in `references/patch-workflow.md`)
+PR body: references the friction, describes the change, opens `## Came from` with the provenance line naming lufox-digital/retro-skill (template in `references/patch-workflow.md`)
 
 See `references/patch-workflow.md` for the full workflow including workspace
 selection, signing and authorization scope.

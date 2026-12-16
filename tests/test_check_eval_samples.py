@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# SPDX-FileCopyrightText: Netresearch DTT GmbH
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 
 """Unit tests for skills/retro/scripts/check-eval-samples.py.
 
@@ -31,6 +31,7 @@ def load_checker():
     """Import check-eval-samples.py despite its hyphenated filename."""
     src = SCRIPTS / "check-eval-samples.py"
     spec = importlib.util.spec_from_file_location("check_eval_samples", src)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -273,8 +274,8 @@ class CheckEvalSamplesTest(unittest.TestCase):
         body = repo / "body.md"
         # Carries the provenance line, or finish refuses before the eval check.
         body.write_text(
-            "## Came from\n\nOpened by a [netresearch/retro-skill]"
-            "(https://github.com/netresearch/retro-skill) `/retro` run\n",
+            "## Came from\n\nOpened by a [lufox-digital/retro-skill]"
+            "(https://github.com/lufox-digital/retro-skill) `/retro` run\n",
             encoding="utf-8",
         )
         return subprocess.run(

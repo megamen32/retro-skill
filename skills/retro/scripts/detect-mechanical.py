@@ -448,14 +448,15 @@ def blank_before(
 def last_command_event(events: list[dict[str, Any]], name: str) -> int | None:
     """Index of the last event that invoked the slash command /NAME, or None.
 
-    Two shapes count, and only at the very start of a user message, so a
+    Slash commands count at the very start of a user message, so a
     message that quotes or mentions the command does not:
       - Claude Code's expansion, `<command-message>…</command-message>` then
         `<command-name>/NAME</command-name>`; a plugin command carries its
         namespace (`/retro:retro`);
       - the typed command as plain text, `/NAME` followed by whitespace or the
         end, which is what codex-transcript.py renders a Codex invocation as.
-    NAME must match COMMAND_NAME; the caller checks that.
+    A final standalone `$retro` line outside a fenced code block also counts
+    for OpenCode. NAME must match COMMAND_NAME; the caller checks that.
     """
     ns = r"/(?:[\w.-]+:)?" + re.escape(name)
     expansion = re.compile(
@@ -475,10 +476,29 @@ def last_command_event(events: list[dict[str, Any]], name: str) -> int | None:
                 if isinstance(b, dict) and isinstance(b.get("text"), str)
             )
         if isinstance(content, str) and (
-            expansion.match(content) or typed.match(content)
+            expansion.match(content)
+            or typed.match(content)
+            or (name == "retro" and _trailing_retro(content))
         ):
             last = k
     return last
+
+
+def _trailing_retro(content: str) -> bool:
+    lines = content.rstrip().splitlines()
+    if not lines or not re.fullmatch(r" {0,3}\$retro[ \t]*", lines[-1]):
+        return False
+    fence = None
+    for line in lines[:-1]:
+        match = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+        if not match:
+            continue
+        marker, rest = match.groups()
+        if fence is None:
+            fence = marker
+        elif marker[0] == fence[0] and len(marker) >= len(fence) and not rest.strip():
+            fence = None
+    return fence is None
 
 
 def _message(ev: dict) -> dict:

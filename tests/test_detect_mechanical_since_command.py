@@ -170,6 +170,24 @@ class SinceCommand(unittest.TestCase):
                 events = [_user(text)] + _call("w1", "make", "ok", False)
                 self.assertEqual(_run(events, "--since-command", "retro").returncode, 2)
 
+    def test_opencode_trailing_standalone_retro_starts_sweep(self):
+        events = _call("w", "make build", "Error: old", True)
+        events += [_user("Finish the task.\n\n$retro  \n")]
+        events += _call("r", "jq .x out.json", "Error: new", True)
+        report = json.loads(_run(events, "--since-command", "retro").stdout)
+        self.assertEqual(report["since_event"], 2)
+        self.assertEqual(report["findings_total"], 1)
+
+    def test_opencode_mentions_or_fenced_code_are_not_invocations(self):
+        for text in (
+            "Please explain $retro",
+            '`$retro`',
+            "Example:\n```\n$retro\n```",
+        ):
+            with self.subTest(text=text):
+                events = [_user(text)] + _call("w", "make", "ok", False)
+                self.assertEqual(_run(events, "--since-command", "retro").returncode, 2)
+
     def test_a_null_text_block_is_skipped_not_a_crash(self):
         odd = {
             "type": "user",

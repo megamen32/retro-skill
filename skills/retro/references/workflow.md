@@ -626,8 +626,9 @@ and Done skip that location step in Phase 1, so they locate it here; when no
 transcript of this session can be found, Phase 11 is skipped and says so in one
 deviation line, like any other skipped phase.
 
-`--since-command retro` blanks every event before the last `/retro`
-invocation and keeps the turn numbers. An invocation counts only at the start
+`--since-command retro` blanks every event before the last invocation and
+keeps the turn numbers. A final standalone `$retro` line outside a code fence
+counts as an OpenCode Sweep. An invocation counts only at the start
 of a user message: Claude Code's expansion (plugin namespaces such as
 `/retro:retro` included) or the typed `/retro` a Codex transcript carries; a
 message that quotes or mentions the command does not move the start. Exit 2
